@@ -431,10 +431,10 @@ multiple possible formats or multiple possible created dates) all possible infor
     
     <!--file creating applications: PREMIS 1.5.5 (optional)-->
     <!--If different tools get different results, makes an element for tool's results.-->
-    <!--Does not make element if creatingApplication is empty (has no string()).-->
+    <!--Check the output because the date template can discard the only value.-->
     <!--Known issue: date will be repeated if multiple tools agree on YYYY-MM-DD but not the time.-->
     <xsl:template match="creatingApplication[string()]">
-        <premis:creatingApplication>
+        <xsl:variable name="details" as="element()*">
 
             <!--Application name, if any.-->
             <xsl:if test="creatingApplicationName">
@@ -452,8 +452,13 @@ multiple possible formats or multiple possible created dates) all possible infor
             <!--Application date, if any, formatted YYYY-MM-DD.-->
             <!--Own template because of the amount of code required to get to the right format.-->
             <xsl:apply-templates select="created" />
+        </xsl:variable>
 
-        </premis:creatingApplication>
+        <xsl:if test="$details[normalize-space()]">
+            <premis:creatingApplication>
+                <xsl:sequence select="$details" />
+            </premis:creatingApplication>
+        </xsl:if>
     </xsl:template>
     
     
